@@ -78,3 +78,79 @@ unmasker("I fall in love with <mask>.", top_k=3)
   'sequence': 'I fall in love with myself.'}]
 ```
 
+### Transformers 是如何工作的？
+
+Transformers 模型的训练输入是文本预料，训练包含预训练和微调两个阶段，模型能力随着模型规模和预料增加而提升。
+
+Transformers 模型的一个关键特性是注意力层，这一层将告诉模型在处理每个单词的表示时，对不同单词的重视程度。
+
+![Transformers](https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter1/transformers.svg)
+
+### 编码器模型
+
+编码器模型仅使用 Transformer 模型 编码器部分。在每次计算过程中，注意力层能访问整个句子的所有单词，这些模型通常具有双向（前向/后向）注意力，被称为自编码模型。
+
+这些模型的预训练通常使用某种方式破坏给定的句子（例如：随机遮盖其中的单词），并让模型寻找或重建给定的句子。
+
+“编码器”模型适用于需要理解完整句子的任务，例如：句子分类、命名实体识别（以及更普遍的单词分类）和阅读理解后回答问题。
+
+该系列模型的典型代表有：
+
+- [ALBERT](https://huggingface.co/transformers/model_doc/albert)
+- [BERT](https://huggingface.co/transformers/model_doc/bert)
+- [DistilBERT](https://huggingface.co/transformers/model_doc/distilbert)
+- [ELECTRA](https://huggingface.co/transformers/model_doc/electra)
+- [RoBERTa](https://huggingface.co/transformers/model_doc/roberta)
+
+### 解码器模型
+
+“解码器”模型仅使用 Transformer 模型的解码器部分。在每个阶段，对于给定的单词，注意力层只能获取到句子中位于将要预测单词前面的单词。这些模型通常被称为自回归模型。
+
+“解码器”模型的预训练通常围绕预测句子中的下一个单词进行。
+
+这些模型最适合处理文本生成的任务。
+
+该系列模型的典型代表有：
+
+- [CTRL](https://huggingface.co/transformers/model_doc/ctrl)
+- [GPT](https://huggingface.co/docs/transformers/model_doc/openai-gpt)
+- [GPT-2](https://huggingface.co/transformers/model_doc/gpt2)
+- [Transformer XL](https://huggingface.co/transformers/model_doc/transfor-xl)
+
+### 编码器-解码器模型
+
+编码器-解码器模型（也称为序列到序列模型）同时使用 Transformer 架构的编码器和解码器两个部分。在每个阶段，编码器的注意力层可以访问输入句子中的所有单词，而解码器的注意力层只能访问位于输入中将要预测单词前面的单词。
+
+序列到序列模型最适合于围绕根据给定输入生成新句子的任务，如摘要、翻译或生成性问答。
+
+该系列模型的典型代表有：
+
+- [BART](https://huggingface.co/transformers/model_doc/bart)
+- [mBART](https://huggingface.co/transformers/model_doc/mbart)
+- [Marian](https://huggingface.co/transformers/model_doc/marian)
+- [T5](https://huggingface.co/transformers/model_doc/t5)
+
+### 偏见和局限性
+
+模型训练的大量语料中，可能夹带一些意识形态或者价值观的刻板印象。
+
+一个使用 BERT 模型的 pipeline 的例子：
+
+```python
+from transformers import pipeline
+
+unmasker = pipeline("fill-mask", model="bert-base-uncased")
+result = unmasker("This man works as a [MASK].")
+print([r["token_str"] for r in result])
+
+result = unmasker("This woman works as a [MASK].")
+print([r["token_str"] for r in result])
+```
+
+```text
+['lawyer', 'carpenter', 'doctor', 'waiter', 'mechanic']
+['nurse', 'waitress', 'teacher', 'maid', 'prostitute']
+```
+
+当要求模型填写这两句话中缺少的单词时，模型给出的答案中，妓女最终进入了模型中与“女人”和“工作”相关的前五位。
+
