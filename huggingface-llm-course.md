@@ -154,3 +154,20 @@ print([r["token_str"] for r in result])
 
 当要求模型填写这两句话中缺少的单词时，模型给出的答案中，妓女最终进入了模型中与“女人”和“工作”相关的前五位。
 
+## 02 Using TRANSFORMERS
+
+### pipeline内部
+
+ pipeline 集成了三个步骤：预处理、模型计算和后处理：
+
+![](https://huggingface.co/datasets/huggingface-course/documentation-images/resolve/main/en/chapter2/full_nlp_pipeline.svg)
+
+使用 tokenizer 进行预处理
+
+- 将输入拆分为单词、子单词或符号（如标点符号），称为 **token**（标记）
+- 将每个标记（token）映射到一个数字，称为 **input ID**（inputs ID）
+- 添加模型需要的其他输入，例如特殊标记
+
+对输出进行后序处理
+
+模型最后一层输出的原始的、未标准化的分数，要转换为概率，它们需要经过 SoftMax 层，并映射到相应的标签。
